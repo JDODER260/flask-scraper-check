@@ -1,18 +1,23 @@
 name: Tests
 
-# Only when somebody presses "Run workflow". The tests are run on the maker's own computer before anything is pushed.
+# Everything here is done in under a minute. Keep it so.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
-env:
-  CORE: "scraper-check @ git+https://github.com/JDODER260/scraper-check-python"
-
 jobs:
   test:
     runs-on: ${{ matrix.os || 'ubuntu-latest' }}
+    timeout-minutes: 2
     strategy:
       fail-fast: false
       matrix:
@@ -26,11 +31,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "${{ matrix.python }}"}
-      - run: pip install "$CORE" ${{ matrix.flask }} flask-login flask-wtf flask-talisman -e .
+      - run: pip install ${{ matrix.flask }} flask-login flask-wtf flask-talisman -e .
       - run: python -m unittest
 
   look:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
