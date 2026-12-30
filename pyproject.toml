@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flask-scraper-check"
+dynamic = ["version"]
+description = "An \"Are you human?\" page for the visitors of a Flask site who look like scrapers and AI crawlers, and only for them."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "DISCLAIMER.md"]
+authors = [{ name = "JDODER260" }]
+requires-python = ">=3.9"
+dependencies = ["flask>=2.2", "scraper-check>=0.1.0,<0.2"]
+keywords = ["flask", "scraper", "bot", "ai crawler", "turnstile", "hcaptcha", "captcha"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Flask",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+redis = ["scraper-check[redis]"]
+
+[project.urls]
+Homepage = "https://github.com/JDODER260/flask-scraper-check"
+Changelog = "https://github.com/JDODER260/flask-scraper-check/blob/main/CHANGELOG.md"
+"All settings" = "https://github.com/JDODER260/scraper-check-python#settings"
+
+[dependency-groups]
+dev = ["ruff", "flask-login", "flask-wtf", "flask-talisman"]
+
+[tool.hatch.version]
+path = "flask_scraper_check/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["flask_scraper_check"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["flask_scraper_check", "tests", "example", "README.md", "CHANGELOG.md", "LICENSE", "DISCLAIMER.md", "SECURITY.md", "CONTRIBUTING.md"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RET", "C4"]
+ignore = ["UP045"]

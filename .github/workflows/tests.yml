@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CORE: "scraper-check @ git+https://github.com/JDODER260/scraper-check-python"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.9", flask: "flask~=2.2.0 werkzeug<3"}
+          - {python: "3.11", flask: "flask~=2.3.0"}
+          - {python: "3.12", flask: "flask~=3.0.0"}
+          - {python: "3.14", flask: "flask"}
+          - {python: "3.15", flask: "flask"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install "$CORE" ${{ matrix.flask }} flask-login flask-wtf flask-talisman -e .
+      - run: python -m unittest
+
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.14"}
+      - run: pip install ruff build twine
+      - run: ruff check .
+      - run: python -m build && twine check --strict dist/*
